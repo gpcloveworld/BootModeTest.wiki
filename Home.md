@@ -87,3 +87,5 @@
 03-29 10:58:20.090 6227-6227/com.gpc.bootmodetest D/------MainActivity: onDestroy: 
 03-29 10:58:21.553 6227-6227/com.gpc.bootmodetest D/-----AActivity: onDestroy:
 ```
+
+## java形式：通过Intent的addFlags方法去动态指定一个启动模式
