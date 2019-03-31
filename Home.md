@@ -1,5 +1,13 @@
 # android启动模式（xml形式、java形式）
 ## xml形式
+例子如下：
+```
+            <activity
+            android:name=".AActivity"
+            android:label="AActivity"
+            android:launchMode="singleTask"
+            />
+```
 ### 1. Standard 标准模式
    说明： Android创建Activity时的默认模式，假设没有为Activity设置启动模式的话，默觉得标准模式。每次启动一个Activity都会又一次创建一个新的实例入栈，无论这个实例是否存在。
 ### 2. SingleTop 栈顶复用模式
@@ -89,3 +97,95 @@
 ```
 
 ## java形式：通过Intent的addFlags方法去动态指定一个启动模式
+例子如下
+```
+        Intent intent = new Intent();
+        intent.setClass(context, class1);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        context.startActivity(intent);
+```
+### 1. Intent.FLAG_ACTIVITY_NEW_TASK(比较后同Standard效果一样)
+> **A->B->C->A(C->A采用上标志)**
+```
+03-29 11:13:44.765 7511-7511/? D/------MainActivity: onCreate: 
+03-29 11:13:51.575 7511-7511/com.gpc.bootmodetest D/-----AActivity: onCreate: 
+03-29 11:13:53.222 7511-7511/com.gpc.bootmodetest D/----BActivity: onCreate: 
+03-29 11:13:54.475 7511-7511/com.gpc.bootmodetest D/----CActivity: onCreate: 
+03-29 11:13:55.689 7511-7511/com.gpc.bootmodetest D/-----AActivity: onCreate: (C->A  创建新A)
+点击返回
+03-29 11:14:00.128 7511-7511/com.gpc.bootmodetest D/-----AActivity: onDestroy: 
+03-29 11:14:01.344 7511-7511/com.gpc.bootmodetest D/----CActivity: onDestroy: 
+03-29 11:14:02.378 7511-7511/com.gpc.bootmodetest D/----BActivity: onDestroy: 
+03-29 11:14:03.628 7511-7511/com.gpc.bootmodetest D/-----AActivity: onDestroy: 
+03-29 11:14:05.295 7511-7511/com.gpc.bootmodetest D/------MainActivity: onDestroy:
+```
+> **A->B->C->C(C->C采用上标志)**
+```
+03-29 11:17:34.549 7511-7511/com.gpc.bootmodetest D/-----AActivity: onCreate: 
+03-29 11:17:35.317 7511-7511/com.gpc.bootmodetest D/----BActivity: onCreate: 
+03-29 11:17:36.011 7511-7511/com.gpc.bootmodetest D/----CActivity: onCreate: 
+03-29 11:17:37.736 7511-7511/com.gpc.bootmodetest D/----CActivity: onCreate:(C->A  创建新C)
+点击返回 
+03-29 11:17:40.378 7511-7511/com.gpc.bootmodetest D/----CActivity: onDestroy: 
+03-29 11:17:41.727 7511-7511/com.gpc.bootmodetest D/----CActivity: onDestroy: 
+03-29 11:17:42.944 7511-7511/com.gpc.bootmodetest D/----BActivity: onDestroy: 
+03-29 11:17:43.845 7511-7511/com.gpc.bootmodetest D/-----AActivity: onDestroy: 
+03-29 11:17:45.145 7511-7511/com.gpc.bootmodetest D/------MainActivity: onDestroy: 
+```
+### 2. Intent.FLAG_ACTIVITY_CLEAR_TOP
+> **A->B->C->A(C->A采用上标志)**
+```
+03-29 11:25:35.859 8194-8194/com.gpc.bootmodetest D/------MainActivity: onCreate: 
+03-29 11:27:02.425 8194-8194/com.gpc.bootmodetest D/-----AActivity: onCreate: 
+03-29 11:27:03.244 8194-8194/com.gpc.bootmodetest D/----BActivity: onCreate: 
+03-29 11:27:04.113 8194-8194/com.gpc.bootmodetest D/----CActivity: onCreate: 
+03-29 11:27:04.967 8194-8194/com.gpc.bootmodetest D/----BActivity: onDestroy: 
+03-29 11:27:04.981 8194-8194/com.gpc.bootmodetest D/-----AActivity: onDestroy: 
+03-29 11:27:05.022 8194-8194/com.gpc.bootmodetest D/-----AActivity: onCreate: 
+03-29 11:27:05.349 8194-8194/com.gpc.bootmodetest D/----CActivity: onDestroy: (C->A  先结束B，结束A，创建新A，结束C)
+点击返回
+03-29 11:27:06.745 8194-8194/com.gpc.bootmodetest D/-----AActivity: onDestroy: 
+03-29 11:27:08.263 8194-8194/com.gpc.bootmodetest D/------MainActivity: onDestroy:
+```
+> **A->B->C->C(C->C采用上标志)**
+```
+03-29 11:27:53.012 8194-8194/com.gpc.bootmodetest D/------MainActivity: onCreate: 
+03-29 11:27:58.985 8194-8194/com.gpc.bootmodetest D/-----AActivity: onCreate: 
+03-29 11:27:59.650 8194-8194/com.gpc.bootmodetest D/----BActivity: onCreate: 
+03-29 11:28:00.328 8194-8194/com.gpc.bootmodetest D/----CActivity: onCreate: 
+03-29 11:28:01.432 8194-8194/com.gpc.bootmodetest D/----CActivity: onCreate: 
+03-29 11:28:01.765 8194-8194/com.gpc.bootmodetest D/----CActivity: onDestroy: (C->C 创建新C，结束旧C)
+点击返回
+03-29 11:28:03.045 8194-8194/com.gpc.bootmodetest D/----CActivity: onDestroy: 
+03-29 11:28:04.199 8194-8194/com.gpc.bootmodetest D/----BActivity: onDestroy: 
+03-29 11:28:05.228 8194-8194/com.gpc.bootmodetest D/-----AActivity: onDestroy: 
+03-29 11:28:07.162 8194-8194/com.gpc.bootmodetest D/------MainActivity: onDestroy: 
+```
+### 3. Intent.FLAG_ACTIVITY_SINGLE_TOP(比较后同singleTop效果一样)
+> **A->B->C->A(C->A采用上标志)**
+```
+03-29 14:10:24.037 4588-4588/? D/------MainActivity: onCreate: 
+03-29 14:11:32.974 4588-4588/com.gpc.bootmodetest D/-----AActivity: onCreate: 
+03-29 14:11:34.160 4588-4588/com.gpc.bootmodetest D/----BActivity: onCreate: 
+03-29 14:11:35.062 4588-4588/com.gpc.bootmodetest D/----CActivity: onCreate: 
+03-29 14:11:36.169 4588-4588/com.gpc.bootmodetest D/-----AActivity: onCreate: (C->A 创建新A)
+点击返回
+03-29 14:11:45.790 4588-4588/com.gpc.bootmodetest D/-----AActivity: onDestroy: 
+03-29 14:11:47.790 4588-4588/com.gpc.bootmodetest D/----CActivity: onDestroy: 
+03-29 14:11:50.470 4588-4588/com.gpc.bootmodetest D/----BActivity: onDestroy: 
+03-29 14:11:56.372 4588-4588/com.gpc.bootmodetest D/-----AActivity: onDestroy: 
+03-29 14:11:58.081 4588-4588/com.gpc.bootmodetest D/------MainActivity: onDestroy: 
+```
+> **A->B->C->C(C->C采用上标志)**
+```
+03-29 14:14:07.522 4588-4588/com.gpc.bootmodetest D/------MainActivity: onCreate: 
+03-29 14:14:09.853 4588-4588/com.gpc.bootmodetest D/-----AActivity: onCreate: 
+03-29 14:14:10.639 4588-4588/com.gpc.bootmodetest D/----BActivity: onCreate: 
+03-29 14:14:11.478 4588-4588/com.gpc.bootmodetest D/----CActivity: onCreate: 
+03-29 14:14:12.396 4588-4588/com.gpc.bootmodetest D/----CActivity: onNewIntent: (C->C 复用旧C)
+点击返回
+03-29 14:14:15.822 4588-4588/com.gpc.bootmodetest D/----CActivity: onDestroy: 
+03-29 14:14:17.338 4588-4588/com.gpc.bootmodetest D/----BActivity: onDestroy: 
+03-29 14:14:18.472 4588-4588/com.gpc.bootmodetest D/-----AActivity: onDestroy: 
+03-29 14:14:20.108 4588-4588/com.gpc.bootmodetest D/------MainActivity: onDestroy: 
+```
